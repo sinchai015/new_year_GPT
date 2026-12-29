@@ -219,6 +219,38 @@ tr:nth-child(even) td{background:#fcfbf7}
  .footer{padding:12px 0}
 }
 
+
+/* ===== Sticky topic navigation ===== */
+.sitebar{position:sticky;top:0;z-index:50}
+.topic-nav{
+ max-width:1180px;margin:0 auto;padding:0 22px 11px;
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;
+ scrollbar-width:none;-webkit-overflow-scrolling:touch;
+ border-top:1px solid rgba(189,148,77,.14)
+}
+.topic-nav::-webkit-scrollbar{display:none}
+.topic-nav a{
+ flex:0 0 auto;text-decoration:none;color:#52645b;font-size:.79rem;
+ font-weight:750;letter-spacing:.005em;padding:7px 11px;border-radius:999px;
+ border:1px solid transparent;transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.topic-nav a:hover{background:#f2eddf;color:var(--pine);border-color:#e7dcc4}
+.topic-nav a[aria-current="location"]{background:var(--pine);color:#fff;border-color:var(--pine);box-shadow:0 3px 10px rgba(24,62,54,.12)}
+#top,#schedule,#home,#car,#prayers,#budget,#cautions,#checklist,#shopping{scroll-margin-top:132px}
+@media(max-width:900px){
+ .topic-nav{justify-content:flex-start;padding-left:14px;padding-right:14px;gap:5px}
+ .topic-nav a{font-size:.77rem;padding:7px 10px}
+}
+@media(max-width:700px){
+ .nav{gap:8px;padding:9px 12px}
+ .actions{gap:6px}
+ .btn{padding:7px 11px;font-size:.78rem}
+ .topic-nav{padding-top:5px;padding-bottom:8px}
+ #top,#schedule,#home,#car,#prayers,#budget,#cautions,#checklist,#shopping{scroll-margin-top:116px}
+}
+@media print{.topic-nav{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -230,9 +262,20 @@ tr:nth-child(even) td{background:#fcfbf7}
    <button class="btn" onclick="window.print()">พิมพ์ / บันทึก PDF</button>
   </div>
  </div>
+ <nav class="topic-nav" aria-label="สารบัญหัวข้อ">
+  <a href="#top" aria-current="location">ภาพรวม</a>
+  <a href="#schedule">กำหนดเวลา</a>
+  <a href="#home">ไหว้บ้าน</a>
+  <a href="#car">ไหว้รถ</a>
+  <a href="#prayers">บทกล่าว</a>
+  <a href="#budget">งบประมาณ</a>
+  <a href="#cautions">ข้อควรระวัง</a>
+  <a href="#checklist">เช็กลิสต์</a>
+  <a href="#shopping">รายการซื้อของ</a>
+ </nav>
 </header>
 <main>
-<section class="sheet">
+<section class="sheet" id="top">
  <div class="hero">
   <span class="eyebrow">NEW YEAR • HOME & CAR BLESSING</span>
   <h1>ไหว้บ้าน & ไหว้รถ<br>รับปีใหม่ 2570</h1>
@@ -532,6 +575,26 @@ tr:nth-child(even) td{background:#fcfbf7}
  }
  boxes.forEach(x=>x.addEventListener('change',update));
  update();
+})();
+
+(function(){
+ const navLinks=[...document.querySelectorAll('.topic-nav a')];
+ const targets=navLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+ function setActive(id){
+  navLinks.forEach(a=>{
+   if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','location');
+    if(a.scrollIntoView){a.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});}
+   }else{a.removeAttribute('aria-current');}
+  });
+ }
+ navLinks.forEach(a=>a.addEventListener('click',()=>setActive(a.getAttribute('href').slice(1))));
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+   const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+   if(visible)setActive(visible.target.id);
+  },{rootMargin:'-22% 0px -62% 0px',threshold:[0,.1,.25,.5]});
+  targets.forEach(target=>observer.observe(target));
+ }
 })();
 </script>
 </body>
